@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title="404 — Page Not Found | Slipstream"
+  description="The requested page could not be found on Slipstream."
+>
+  <div class="container not-found-wrap">
+    <section class="card-shadow card-lavender not-found-card">
+      <span class="tag tag--butter mono">HTTP 404</span>
+      <h1 class="display-hero">Page Not Found</h1>
+      <p class="not-found-copy">
+        The route you requested does not exist or has moved to the root domain.
+      </p>
+      <div class="not-found-actions">
+        <a href={base} class="btn btn--primary">Back to Home</a>
+        <a href={`${base}download`} class="btn btn--white">Download Slipstream</a>
+        <a href={`${base}docs/getting-started`} class="btn btn--secondary">Read Docs</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found-wrap {
+    padding-top: 4rem;
+  }
+
+  .not-found-card {
+    padding: 2.5rem;
+    max-width: 680px;
+  }
+
+  .not-found-card h1 {
+    margin: 1rem 0 0.75rem;
+  }
+
+  .not-found-copy {
+    margin: 0 0 1.5rem;
+    font-size: var(--text-body);
+    color: var(--ink-muted);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>
