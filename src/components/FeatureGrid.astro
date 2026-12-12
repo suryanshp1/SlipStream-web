@@ -1,0 +1,88 @@
+---
+const features = [
+  {
+    tag: 'VPN Sentinel',
+    title: 'Zero-Leak Interface Binding',
+    body: 'Binds every peer, tracker, and search socket directly to your VPN utun interface via IP_BOUND_IF / IPV6_BOUND_IF with SCDynamicStore wake-up guards and DNS leak detection.',
+  },
+  {
+    tag: 'Streaming',
+    title: 'Instant IINA & VLC Playback',
+    body: 'Localhost HTTP 206 byte-range server with 256-bit capability token, eager first/final 2% moov/Cues pre-fetch, and Watch & Purge scratch mode.',
+  },
+  {
+    tag: 'Pure Rust',
+    title: 'No C++ FFI, 0% Idle UI CPU',
+    body: 'Async TorrentEngine backed by vendored librqbit + RC4/DH MSE encryption. Closing the window destroys WKWebView while the daemon stays alive in the Menu Bar.',
+  },
+  {
+    tag: 'Automation',
+    title: 'CLI, Raycast & *arr Ready',
+    body: 'Ships with slipstream-cli, 0600-permissioned ipc.sock, Torznab/Cardigann search, RSS regex rules, and qBittorrent Web API v2 compatibility.',
+  },
+  {
+    tag: 'macOS Hygiene',
+    title: 'Malware Shield & Quarantine',
+    body: 'Flags executable payloads (.app, .pkg, .dmg, Mach-O) before download, stamps com.apple.quarantine xattr, and enforces battery/thermal/disk guards.',
+  },
+  {
+    tag: 'Privacy',
+    title: 'Zero Telemetry Guarantee',
+    body: 'Apache-2.0 open source with zero analytics, zero crash beacons, and zero pre-configured piracy trackers.',
+  },
+];
+---
+
+<section class="features-section">
+  <div class="section-head">
+    <h2>Engineered for macOS Apple Silicon</h2>
+    <p>Every subsystem is built for native performance, deterministic network safety, and quiet efficiency.</p>
+  </div>
+  <div class="grid">
+    {features.map((f) => (
+      <div class="surface-card card">
+        <span class="pill pill--cyan mono">{f.tag}</span>
+        <h3>{f.title}</h3>
+        <p>{f.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .features-section {
+    margin-top: 28px;
+  }
+
+  .section-head h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .section-head p {
+    margin: 0 0 22px;
+    color: var(--text-secondary);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card h3 {
+    margin: 12px 0 8px;
+    font-size: 17px;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+</style>

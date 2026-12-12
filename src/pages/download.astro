@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import { getLatestRelease } from '../lib/github';
+
+const release = await getLatestRelease();
+const verifyCmd = `shasum -a 256 -c ${release.dmgName}.sha256`;
+---
+
+<BaseLayout
+  title={`Download Slipstream v${release.version}`}
+  description="Download Slipstream for macOS 13.0+ Apple Silicon (.dmg or Homebrew), verify SHA-256 checksums, and follow first-launch Gatekeeper instructions."
+>
+  <div class="container download-page" data-download-page data-fallback={release.isFallback ? 'true' : 'false'}>
+    <div class="page-head">
+      <div class="head-pills">
+        <span class="pill pill--cyan mono" data-dl-version>Latest Release • v{release.version}</span>
+        {release.publishedDateFormatted && (
+          <span class="pill mono">{release.publishedDateFormatted}</span>
+        )}
+        <span class="pill pill--emerald mono">macOS 13.0+ (Ventura) • Apple Silicon (M1/M2/M3/M4)</span>
+      </div>
+      <h1>Download Slipstream</h1>
+      <p>Native Apple Silicon disk image (<code>.dmg</code>) and personal Homebrew Cask tap.</p>
+    </div>
+
+    <div class="download-grid">
+      <section class="surface-card panel">
+        <h2>Direct Installer (.dmg)</h2>
+        <p class="muted">
+          Bundles <code>Slipstream.app</code> and headless <code>slipstream-cli</code>.
+        </p>
+        <div class="actions">
+          <a href={release.dmgUrl} class="btn btn--primary" data-dl-dmg-link>
+            <span data-dl-dmg-label>
+              {release.isFallback ? 'Open GitHub Releases' : `Download ${release.dmgName}`}
+            </span>
+            <span class="mono size-tag" data-dl-dmg-size>{release.dmgSizeFormatted}</span>
+          </a>
+          <a href={release.sha256Url} class="btn" data-dl-sha-link>
+            Download .sha256
+          </a>
+        </div>
+
+        <details class="details-box" open={!release.isFallback}>
+          <summary>Verify SHA-256 Checksum</summary>
+          <div class="verify-block">
+            <CopyCommand
+              label="Verify in Terminal"
+              command={verifyCmd}
+            />
+            {release.sha256Hash && (
+              <div class="hash-box mono">
+                <span>Expected SHA-256:</span>
+                <code>{release.sha256Hash}</code>
+              </div>
+            )}
+          </div>
+        </details>
+      </section>
+
+      <section class="surface-card panel">
+        <h2>Homebrew Cask</h2>
+        <p class="muted">
+          Installs <code>Slipstream.app</code> into <code>/Applications</code> and links <code>slipstream</code> into your <code>PATH</code>.
+        </p>
+        <div class="verify-block">
+          <CopyCommand
+            label="Tap & Install"
+            command="brew tap suryanshp1/tap && brew install --cask slipstream"
+          />
+          <CopyCommand
+            label="Upgrade"
+            command="brew update && brew upgrade --cask slipstream"
+          />
+          <CopyCommand
+            label="Uninstall (or add --zap for full cleanup)"
+            command="brew uninstall --cask slipstream"
+          />
+        </div>
+      </section>
+    </div>
+
+    <section id="gatekeeper" class="callout callout--amber gatekeeper-panel">
+      <div class="callout-title">First-Launch Gatekeeper Notice (macOS 15+ Sequoia &amp; Ventura/Sonoma)</div>
+      <p class="muted">
+        Slipstream builds are currently <strong>ad-hoc signed</strong> without a paid Apple Developer ID notarization certificate.
+        Because macOS 15+ Sequoia removed the <em>Right-Click → Open</em> bypass for unnotarized apps, use either method below on first launch:
+      </p>
+      <div class="gatekeeper-options">
+        <div class="option-card">
+          <h3>Option A — System Settings (GUI)</h3>
+          <ol>
+            <li>Open <strong>Slipstream</strong> once from <code>/Applications</code> and click <strong>Done</strong> on the Gatekeeper dialog.</li>
+            <li>Open <strong>System Settings → Privacy &amp; Security → Security</strong>.</li>
+            <li>Click <strong>Open Anyway</strong> next to the Slipstream notice and confirm.</li>
+          </ol>
+        </div>
+        <div class="option-card">
+          <h3>Option B — Terminal (Clear Quarantine)</h3>
+          <p class="muted-tight">
+            Clears <code>com.apple.quarantine</code> on both <code>Slipstream.app</code> and the bundled <code>slipstream-cli</code> binary:
+          </p>
+          <CopyCommand command="xattr -cr /Applications/Slipstream.app" />
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card notes-panel">
+      <div class="notes-header">
+        <h2 data-dl-notes-heading>Release Notes (v{release.version})</h2>
+        <a href={release.htmlUrl} target="_blank" rel="noopener noreferrer" data-dl-release-link>
+          View on GitHub →
+        </a>
+      </div>
+      {release.body ? (
+        <pre class="release-body" data-dl-release-body>{release.body}</pre>
+      ) : (
+        <p class="muted" data-dl-release-fallback>
+          Full release artifacts, checksums, and changelogs are hosted on{' '}
+          <a href={release.htmlUrl} target="_blank" rel="noopener noreferrer">
+            GitHub Releases
+          </a>.
+        </p>
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const page = document.querySelector<HTMLElement>('[data-download-page]');
+  if (page?.dataset.fallback === 'true') {
+    fetch('https://api.github.com/repos/suryanshp1/SlipStream-app/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.assets)) return;
+        const version = String(data.tag_name ?? '').replace(/^v/, '');
+        const dmg =
+          data.assets.find((a: { name?: string }) => a.name?.endsWith('_aarch64.dmg')) ??
+          data.assets.find((a: { name?: string }) => a.name?.endsWith('.dmg'));
+        const sha = data.assets.find((a: { name?: string }) => a.name?.endsWith('.dmg.sha256'));
+        if (!version || !dmg?.browser_download_url) return;
+
+        const verEl = page.querySelector('[data-dl-version]');
+        const dmgLink = page.querySelector<HTMLAnchorElement>('[data-dl-dmg-link]');
+        const dmgLabel = page.querySelector('[data-dl-dmg-label]');
+        const dmgSize = page.querySelector('[data-dl-dmg-size]');
+        const shaLink = page.querySelector<HTMLAnchorElement>('[data-dl-sha-link]');
+        const notesHeading = page.querySelector('[data-dl-notes-heading]');
+        const releaseLink = page.querySelector<HTMLAnchorElement>('[data-dl-release-link]');
+
+        if (verEl) verEl.textContent = `Latest Release • v${version}`;
+        if (dmgLink && String(dmg.browser_download_url).startsWith('https://github.com/')) {
+          dmgLink.href = dmg.browser_download_url;
+        }
+        if (dmgLabel && dmg.name) dmgLabel.textContent = `Download ${dmg.name}`;
+        if (dmgSize && typeof dmg.size === 'number' && dmg.size > 0) {
+          dmgSize.textContent = `${(dmg.size / (1024 * 1024)).toFixed(1)} MB`;
+        }
+        if (shaLink && sha?.browser_download_url && String(sha.browser_download_url).startsWith('https://github.com/')) {
+          shaLink.href = sha.browser_download_url;
+        }
+        if (notesHeading) notesHeading.textContent = `Release Notes (v${version})`;
+        if (releaseLink && typeof data.html_url === 'string' && data.html_url.startsWith('https://github.com/')) {
+          releaseLink.href = data.html_url;
+        }
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .download-page {
+    padding-top: 40px;
+  }
+
+  .head-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-head h1 {
+    margin: 12px 0 6px;
+    font-size: 36px;
+    letter-spacing: -0.025em;
+  }
+
+  .page-head p {
+    margin: 0 0 28px;
+    color: var(--text-secondary);
+  }
+
+  .download-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .panel {
+    padding: 24px;
+  }
+
+  .panel h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+  }
+
+  .muted {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 18px;
+  }
+
+  .muted-tight {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    margin: 0 0 10px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .size-tag {
+    font-size: 12px;
+    opacity: 0.85;
+    padding-left: 4px;
+  }
+
+  .verify-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hash-box {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    word-break: break-all;
+  }
+
+  .gatekeeper-panel {
+    margin-top: 24px;
+    padding: 22px 24px;
+  }
+
+  .gatekeeper-panel strong {
+    color: var(--text-primary);
+  }
+
+  .gatekeeper-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .option-card {
+    background: rgba(9, 13, 20, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+
+  .option-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--text-primary);
+  }
+
+  .option-card ol {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .notes-panel {
+    margin-top: 24px;
+    padding: 24px;
+  }
+
+  .notes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .notes-header h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .release-body {
+    white-space: pre-wrap;
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 14px;
+  }
+</style>

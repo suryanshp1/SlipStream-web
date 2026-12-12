@@ -1,0 +1,65 @@
+---
+title: CLI, Headless & Automation
+description: Control Slipstream from the terminal, Raycast, Apple Shortcuts, or MCP hosts over ipc.sock.
+order: 5
+section: Automation
+---
+
+Slipstream bundles `slipstream-cli` inside `Slipstream.app/Contents/MacOS/slipstream-cli` (linked as `slipstream` on your `PATH` when installed via Homebrew).
+
+## Unix Domain Socket (`ipc.sock`)
+
+The daemon exposes a `0600`-permissioned Unix domain socket at:
+
+```text
+~/Library/Application Support/com.slipstream.app/ipc.sock
+```
+
+Pass `--json` for machine-readable output or `--socket <path>` to target a custom socket.
+
+## CLI Commands
+
+| Command | Description |
+| :--- | :--- |
+| `slipstream status` | Show global transfer speeds, VPN Shield lock, and battery/disk guard status |
+| `slipstream list` (`ls`) | List active and queued torrents |
+| `slipstream add <magnet-or-url> [--stream] [--purge]` | Add a magnet URI or `.torrent` path |
+| `slipstream pause <id\|hash\|all>` | Pause a specific transfer or all transfers |
+| `slipstream resume <id\|hash\|all>` | Resume a specific transfer or all transfers |
+| `slipstream alt-speed` | Toggle Turtle / Alt-Speed bandwidth limiter |
+| `slipstream vpn` | Run a live kernel `IP_BOUND_IF` & macOS DNS leak check |
+| `slipstream stream <id\|hash> [iina\|vlc]` | Launch HTTP `206` byte-range playback in IINA or VLC |
+| `slipstream search <query>` | Search across configured Torznab / Cardigann indexers |
+| `slipstream mcp` | Start the Model Context Protocol (`stdio`) server for AI agents |
+
+## Headless Background Mode
+
+Launch Slipstream in the macOS Menu Bar without creating any `WKWebView` window (ideal for Login Items or always-on background seeding):
+
+```bash
+/Applications/Slipstream.app/Contents/MacOS/slipstream --headless
+```
+
+Closing the main Slipstream window also destroys `WKWebView` (`0%` UI CPU) while keeping the Rust Tokio daemon and Menu Bar HUD running.
+
+## MCP Server (`stdio`)
+
+Connect Claude Desktop, Cursor, Antigravity, or Zed over `ipc.sock`:
+
+```json
+{
+  "mcpServers": {
+    "slipstream": {
+      "command": "slipstream",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+If installed via `.dmg` without linking `slipstream`, set `"command"` to `/Applications/Slipstream.app/Contents/MacOS/slipstream-cli`.
+
+## Raycast & Apple Shortcuts
+
+- **Raycast**: Load the `raycast-extension/` directory from `SlipStream-app` to inspect transfers, add magnets, verify the VPN lock, and launch IINA streams over `ipc.sock`.
+- **Apple Shortcuts**: Use `apple-shortcuts/slipstream-shortcut-runner.sh` inside a **Run Shell Script** Shortcut action.

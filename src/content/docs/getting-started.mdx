@@ -1,0 +1,32 @@
+---
+title: Getting Started
+description: Quick start guide to running Slipstream on macOS Apple Silicon.
+order: 1
+section: Guide
+---
+
+Slipstream is an Apple Silicon-first (`aarch64-apple-darwin`), Apache-2.0 open-source BitTorrent client built with **Rust**, **Tauri v2**, and **Svelte 5**.
+
+## System Requirements
+
+- **macOS 13.0 (Ventura)** or later
+- **Apple Silicon** (`M1`, `M2`, `M3`, `M4` series)
+
+## First Launch
+
+1. Install Slipstream via [Homebrew or `.dmg`](/SlipStream-web/docs/installation).
+2. If macOS Gatekeeper blocks the first launch (ad-hoc signed builds), run `xattr -cr /Applications/Slipstream.app` or allow it under **System Settings → Privacy & Security → Open Anyway**.
+3. Verify your **VPN Sentinel** status in the sidebar or top toolbar (`Locked`, `Halted`, `DNS`, or `Off`).
+4. Press `⌘N` (or drag and drop a `.torrent` file) to open the **Intake Modal** and inspect the file tree before downloading or streaming.
+5. Closing the main window destroys `WKWebView` (`0%` UI CPU) while keeping downloads and the Menu Bar HUD active.
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `⌘N` | Open Intake Modal (Add Magnet / `.torrent`) |
+| `⌘K` | Open Command Palette |
+| `⌘I` | Toggle Inspector Drawer |
+| `⌘,` | Open Preferences |
+| `Enter` | Select focused torrent row |
+| `Double-click` | Stream selected media in IINA / VLC |

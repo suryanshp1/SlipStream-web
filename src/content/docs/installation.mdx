@@ -1,0 +1,62 @@
+---
+title: Installation
+description: Install Slipstream via Homebrew Cask or direct DMG installer, clear Gatekeeper on first launch, and verify checksums.
+order: 2
+section: Guide
+---
+
+## Homebrew (Recommended)
+
+Install both `Slipstream.app` and the bundled `slipstream` CLI binary (`slipstream-cli`) via the personal tap:
+
+```bash
+brew tap suryanshp1/tap
+brew install --cask slipstream
+```
+
+Or in a single command:
+
+```bash
+brew install --cask suryanshp1/tap/slipstream
+```
+
+> **Note:** Modern Homebrew removed the `--no-quarantine` flag and applies macOS download quarantine attributes automatically. Follow the **First-Launch Gatekeeper Notice** below right after installing.
+
+### Upgrade & Uninstall
+
+```bash
+# Upgrade to the latest release
+brew update && brew upgrade --cask slipstream
+
+# Uninstall the app and CLI symlink
+brew uninstall --cask slipstream
+
+# Uninstall and remove Application Support, caches, preferences, and saved state
+brew uninstall --cask --zap slipstream
+```
+
+## Direct DMG Installer
+
+1. Download `Slipstream_<version>_aarch64.dmg` and `Slipstream_<version>_aarch64.dmg.sha256` from the [Download page](/SlipStream-web/download).
+2. Verify the SHA-256 checksum:
+   ```bash
+   shasum -a 256 -c Slipstream_<version>_aarch64.dmg.sha256
+   ```
+3. Open the `.dmg` and drag **Slipstream.app** into `/Applications`.
+4. (Optional) Link the bundled CLI into your `PATH`:
+   ```bash
+   ln -sf /Applications/Slipstream.app/Contents/MacOS/slipstream-cli /opt/homebrew/bin/slipstream
+   ```
+
+## First-Launch Gatekeeper Notice
+
+Slipstream releases are currently **ad-hoc signed** (not notarized with a paid Apple Developer ID). On macOS 15+ Sequoia (where *Right-Click → Open* was removed) and macOS 13–14, use either option on first launch:
+
+- **Option A — System Settings (GUI):**
+  1. Open **Slipstream** once from `/Applications` and click **Done**.
+  2. Open **System Settings → Privacy & Security → Security**.
+  3. Click **Open Anyway** next to the Slipstream notice.
+- **Option B — Terminal:**
+  ```bash
+  xattr -cr /Applications/Slipstream.app
+  ```

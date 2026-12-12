@@ -1,0 +1,217 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Apple Silicon-first macOS BitTorrent client with Zero-Leak Smart VPN Sentinel, instant IINA/VLC streaming, and pure-Rust engine.',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const currentPath = Astro.url.pathname;
+const canonicalUrl = Astro.site
+  ? new URL(currentPath, Astro.site).toString()
+  : Astro.url.toString();
+const ogImageUrl = Astro.site
+  ? new URL(`${base}og-image.png`, Astro.site).toString()
+  : `${base}og-image.png`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c1018" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}icons/32x32.png`} />
+    <link rel="apple-touch-icon" href={`${base}icons/128x128@2x.png`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Slipstream" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={base} class="brand">
+          <img
+            src={`${base}icons/128x128@2x.png`}
+            alt="Slipstream logo"
+            width="26"
+            height="26"
+            class="brand-icon"
+          />
+          <span class="brand-name">Slipstream</span>
+          <span class="pill pill--emerald mono header-arch">macOS arm64</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href={`${base}download`} class:list={[{ active: currentPath.includes('/download') }]}>
+            Download
+          </a>
+          <a href={`${base}docs/getting-started`} class:list={[{ active: currentPath.includes('/docs/') }]}>
+            Docs
+          </a>
+          <a
+            href="https://github.com/suryanshp1/homebrew-tap"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Homebrew
+          </a>
+          <a
+            href="https://github.com/suryanshp1/SlipStream-app"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Slipstream</strong> — Apache-2.0 Open Source • Zero Telemetry
+        </div>
+        <div class="footer-links">
+          <a href={`${base}download`}>Downloads</a>
+          <a href={`${base}docs/getting-started`}>Documentation</a>
+          <a href={`${base}docs/release-guide`}>Release Guide</a>
+          <a
+            href="https://github.com/suryanshp1/homebrew-tap"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Homebrew Tap
+          </a>
+          <a
+            href="https://github.com/suryanshp1/SlipStream-app"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(12, 16, 24, 0.82);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .brand:hover {
+    color: var(--text-primary);
+  }
+
+  .brand-icon {
+    border-radius: 6px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+  }
+
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--text-primary);
+  }
+
+  .site-footer {
+    margin-top: 72px;
+    border-top: 1px solid var(--border-subtle);
+    padding: 28px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .footer-links a {
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    .header-arch {
+      display: none;
+    }
+
+    .nav-links {
+      gap: 14px;
+      font-size: 13.5px;
+    }
+  }
+</style>

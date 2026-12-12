@@ -1,0 +1,91 @@
+---
+title: Release Runbook
+description: Maintainer guide for bumping versions, tagging releases, updating Homebrew, and triggering web rebuilds.
+order: 8
+section: Maintainers
+---
+
+## 1. Pre-Release Verification
+
+Run the full test and build suite on macOS Apple Silicon before tagging:
+
+```bash
+git checkout main && git pull origin main
+
+cargo test --workspace
+cargo test -p librqbit piece_tracker
+npm ci && npm run build
+
+# Optional: local dry-run DMG packaging
+./scripts/build-dmg.sh --target aarch64-apple-darwin
+```
+
+## 2. Bump Version Consistently
+
+Update `X.Y.Z` (e.g., `1.0.1`) in **all three** manifests so the app, DMG filename, and CLI report the exact same version:
+
+1. `src-tauri/tauri.conf.json` (`"version": "X.Y.Z"`)
+2. `package.json` (`"version": "X.Y.Z"`)
+3. `src-tauri/Cargo.toml` (`version = "X.Y.Z"`, then run `cargo check` to refresh `Cargo.lock`)
+
+Commit and push:
+
+```bash
+git add src-tauri/tauri.conf.json package.json src-tauri/Cargo.toml Cargo.lock
+git commit -m "chore(release): bump version to vX.Y.Z"
+git push origin main
+```
+
+## 3. Tag & Trigger CI Release
+
+```bash
+git tag -a "vX.Y.Z" -m "Release vX.Y.Z"
+git push origin "vX.Y.Z"
+```
+
+GitHub Actions (`.github/workflows/release-macos.yml` on `macos-15`):
+
+1. Verifies the `vX.Y.Z` tag matches `src-tauri/tauri.conf.json`.
+2. Runs `cargo test --workspace`.
+3. Builds `Slipstream.app` + `slipstream-cli` via `./scripts/build-dmg.sh --target aarch64-apple-darwin`.
+4. Ad-hoc signs inside-out (`codesign --force --sign -`) by default, or uses Hardened Runtime + `xcrun notarytool` + stapling when Apple Developer ID secrets are configured.
+5. Generates `release/Slipstream_X.Y.Z_aarch64.dmg.sha256` and attaches `.dmg` + `.sha256` to GitHub Release `vX.Y.Z`.
+6. Updates `suryanshp1/homebrew-tap` (`Casks/slipstream.rb`) if `HOMEBREW_TAP_TOKEN` is set.
+7. Dispatches `release_published` to `suryanshp1/SlipStream-web` if `WEB_DISPATCH_TOKEN` is set.
+
+## 4. Required GitHub Actions Secrets (`SlipStream-app`)
+
+| Secret | Purpose |
+| :--- | :--- |
+| `HOMEBREW_TAP_TOKEN` | Fine-grained PAT (`Contents: Read and write`) for `suryanshp1/homebrew-tap` |
+| `WEB_DISPATCH_TOKEN` | Fine-grained PAT (`Actions: Read and write`, `Contents: Read`) for `suryanshp1/SlipStream-web` |
+| `APPLE_CERTIFICATE_P12_BASE64` | *(Optional)* Base64 Developer ID Application `.p12` |
+| `APPLE_CERTIFICATE_PASSWORD` | *(Optional)* `.p12` export password |
+| `APPLE_SIGNING_IDENTITY` | *(Optional)* e.g. `Developer ID Application: Name (TEAMID)` |
+| `APPLE_API_KEY_P8_BASE64` | *(Optional)* Base64 App Store Connect `.p8` key |
+| `APPLE_API_KEY_ID` | *(Optional)* App Store Connect Key ID |
+| `APPLE_API_ISSUER` | *(Optional)* App Store Connect Issuer UUID |
+
+## 5. Post-Release Smoke Test
+
+```bash
+# 1. Verify DMG checksum & bundle signature
+shasum -a 256 -c Slipstream_X.Y.Z_aarch64.dmg.sha256
+hdiutil attach Slipstream_X.Y.Z_aarch64.dmg -nobrowse -readonly
+codesign --verify --deep --strict --verbose=2 /Volumes/Slipstream/Slipstream.app
+hdiutil detach /Volumes/Slipstream
+
+# 2. Test Homebrew tap install/upgrade
+brew tap suryanshp1/tap
+brew update
+brew install --cask slipstream # or: brew upgrade --cask slipstream
+xattr -cr /Applications/Slipstream.app
+slipstream --help
+```
+
+Confirm `https://suryanshp1.github.io/SlipStream-web` displays `vX.Y.Z` and the `.dmg` link resolves cleanly.
+
+## 6. Hotfix / Rollback Procedure
+
+- **CI failed before publishing**: Fix on `main`, delete the tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`), re-tag, and push.
+- **Broken release already published**: Never overwrite an existing public tag. Mark the release as **Pre-release** on GitHub, fix on `main`, and cut `vX.Y.(Z+1)`.

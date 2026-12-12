@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroDownload from '../components/HeroDownload.astro';
+import FeatureGrid from '../components/FeatureGrid.astro';
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
+import { getLatestRelease } from '../lib/github';
+
+const release = await getLatestRelease();
+---
+
+<BaseLayout title="Slipstream — Native Apple Silicon BitTorrent Client">
+  <div class="container">
+    <HeroDownload release={release} />
+    <FeatureGrid />
+    <ArchitectureDiagram />
+  </div>
+</BaseLayout>

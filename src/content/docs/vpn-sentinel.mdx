@@ -1,0 +1,15 @@
+---
+title: Zero-Leak Smart VPN Sentinel
+description: How Slipstream locks peer, tracker, and search traffic to your VPN interface with IP_BOUND_IF.
+order: 3
+section: Networking
+---
+
+Slipstream's **Smart VPN Sentinel** (`slipstream-net`) prevents IP and DNS leaks at the socket level on macOS.
+
+## How It Works
+
+1. **Kernel-Level Interface Binding**: Peer, tracker, and search sockets bind directly to the active VPN tunnel interface (`utun*`) using `IP_BOUND_IF` and `IPV6_BOUND_IF` instead of relying on macOS routing tables alone.
+2. **System `utun0` Filtering**: Slipstream filters out Apple system tunnels such as `utun0` (iCloud Private Relay / system services) so it never mistakes a system interface for your VPN.
+3. **Wake & Interface Change Guards**: Subscribes to `SCDynamicStore` and `NSWorkspaceDidWakeNotification` to halt transfers immediately when a VPN tunnel drops or the Mac wakes from sleep, then rebinds cleanly.
+4. **DNS Leak Diagnostics**: Inspects macOS DNS interface ranking and flags potential leaks in the **VPN Sentinel** view and Menu Bar HUD.

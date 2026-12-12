@@ -1,0 +1,14 @@
+---
+title: Instant IINA & VLC Streaming
+description: Stream media files immediately over localhost HTTP 206 with Watch & Purge scratch mode.
+order: 4
+section: Features
+---
+
+Double-click any video torrent in the queue—or click **Stream in IINA** in the Intake Modal—to start watching before the download finishes.
+
+## Streaming Pipeline
+
+- **Localhost HTTP 206 Server**: Serves byte-range requests on `127.0.0.1` protected by a 256-bit capability token.
+- **Eager Header & Tail Pre-Fetch**: Prioritizes the first and final 2% of media files so MP4 `moov` atoms and MKV `Cues` are available immediately for instant seeking.
+- **Watch & Purge Mode**: Optionally stream into a temporary scratch location that purges automatically once playback ends.

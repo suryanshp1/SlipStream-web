@@ -1,0 +1,200 @@
+---
+import type { SlipstreamRelease } from '../lib/github';
+import CopyCommand from './CopyCommand.astro';
+
+interface Props {
+  release: SlipstreamRelease;
+}
+
+const { release } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const verifyCmd = `shasum -a 256 -c ${release.dmgName}.sha256`;
+---
+
+<section class="hero" data-release-hero data-fallback={release.isFallback ? 'true' : 'false'}>
+  <div class="hero-badges">
+    <span class="pill pill--emerald">
+      <span class="dot"></span>
+      Zero-Leak VPN Sentinel
+    </span>
+    <span class="pill pill--cyan mono" data-hero-version>
+      v{release.version} • macOS 13.0+ (Ventura) • Apple Silicon (M1/M2/M3/M4)
+    </span>
+  </div>
+
+  <h1>
+    Native macOS BitTorrent.<br />
+    <span class="accent">Pure Rust. Zero Bloat.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Built for Apple Silicon with Tauri v2, <code>IP_BOUND_IF</code> VPN socket locking,
+    instant IINA &amp; VLC HTTP 206 streaming, and zero-footprint background mode.
+  </p>
+
+  <div class="cta-row">
+    <a href={release.dmgUrl} class="btn btn--primary" data-hero-dmg-link>
+      <span data-hero-dmg-label>
+        {release.isFallback ? 'Download on GitHub Releases (.dmg)' : 'Download for Apple Silicon (.dmg)'}
+      </span>
+      <span class="mono size-tag" data-hero-dmg-size>{release.dmgSizeFormatted}</span>
+    </a>
+    <a href={`${base}download`} class="btn">
+      Checksums &amp; Release Notes
+    </a>
+  </div>
+
+  <div class="brew-panel surface-card">
+    <CopyCommand
+      label="Install via Homebrew Tap"
+      command="brew tap suryanshp1/tap && brew install --cask slipstream"
+    />
+
+    <details class="details-box">
+      <summary>Verify SHA-256 checksum ({release.dmgName})</summary>
+      <div class="sha-details">
+        <CopyCommand command={verifyCmd} />
+        {release.sha256Hash ? (
+          <div class="sha-line mono" data-hero-sha-wrap>
+            <span class="sha-label">SHA-256:</span>
+            <span class="sha-val" data-hero-sha>{release.sha256Hash}</span>
+          </div>
+        ) : (
+          <div class="sha-line muted-small">
+            Download <code>{release.dmgName}.sha256</code> alongside the installer from{' '}
+            <a href={release.sha256Url} data-hero-sha-link>GitHub Releases</a>.
+          </div>
+        )}
+      </div>
+    </details>
+
+    <div class="callout callout--amber gatekeeper-mini">
+      <div class="callout-title">First-Launch Gatekeeper Notice (Ad-hoc Signed)</div>
+      <p>
+        On macOS 15+ Sequoia, open <strong>Slipstream</strong> once → click <strong>Done</strong> →{' '}
+        <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or run{' '}
+        <code>xattr -cr /Applications/Slipstream.app</code>.{' '}
+        <a href={`${base}download#gatekeeper`}>Full instructions →</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-release-hero]');
+  if (hero?.dataset.fallback === 'true') {
+    fetch('https://api.github.com/repos/suryanshp1/SlipStream-app/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.assets)) return;
+        const version = String(data.tag_name ?? '').replace(/^v/, '');
+        const dmg =
+          data.assets.find((a: { name?: string }) => a.name?.endsWith('_aarch64.dmg')) ??
+          data.assets.find((a: { name?: string }) => a.name?.endsWith('.dmg'));
+        if (!version || !dmg?.browser_download_url) return;
+
+        const verEl = hero.querySelector('[data-hero-version]');
+        const linkEl = hero.querySelector<HTMLAnchorElement>('[data-hero-dmg-link]');
+        const labelEl = hero.querySelector('[data-hero-dmg-label]');
+        const sizeEl = hero.querySelector('[data-hero-dmg-size]');
+        if (verEl) verEl.textContent = `v${version} • macOS 13.0+ (Ventura) • Apple Silicon (M1/M2/M3/M4)`;
+        if (linkEl && String(dmg.browser_download_url).startsWith('https://github.com/')) {
+          linkEl.href = dmg.browser_download_url;
+        }
+        if (labelEl) labelEl.textContent = 'Download for Apple Silicon (.dmg)';
+        if (sizeEl && typeof dmg.size === 'number' && dmg.size > 0) {
+          sizeEl.textContent = `${(dmg.size / (1024 * 1024)).toFixed(1)} MB`;
+        }
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .hero {
+    padding: 48px 0 32px;
+    max-width: 800px;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .accent {
+    color: var(--accent-cyan);
+  }
+
+  .hero-sub {
+    margin: 0 0 28px;
+    font-size: 17px;
+    color: var(--text-secondary);
+    max-width: 650px;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .size-tag {
+    font-size: 12px;
+    opacity: 0.85;
+    padding-left: 4px;
+  }
+
+  .brew-panel {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sha-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sha-line {
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+
+  .sha-label {
+    color: var(--text-secondary);
+    margin-right: 6px;
+  }
+
+  .muted-small {
+    font-family: var(--font-ui);
+    color: var(--text-secondary);
+  }
+
+  .gatekeeper-mini p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .gatekeeper-mini strong {
+    color: var(--text-primary);
+  }
+</style>

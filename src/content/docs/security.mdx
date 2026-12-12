@@ -1,0 +1,16 @@
+---
+title: Security & Privacy
+description: Malware File-Tree Shield, macOS Quarantine xattr, MSE/PE encryption, and Zero Telemetry.
+order: 7
+section: Security
+---
+
+## Malware File-Tree Shield
+
+Before downloading starts, Slipstream inspects torrent file trees and flags executable macOS payloads (`.app`, `.pkg`, `.dmg`, `.command`, `.sh`, Mach-O binaries) in both the Intake Modal and Inspector Drawer.
+
+## macOS Quarantine & Protocol Security
+
+- **Quarantine Stamping**: Downloaded files are tagged with `com.apple.quarantine` extended attributes (`xattr`).
+- **MSE/PE Encryption**: `slipstream-mse` supports `Prefer`, `Require`, and `Off` modes with Diffie-Hellman subgroup-confinement key validation and RC4 stream encryption.
+- **Zero Telemetry**: No analytics, no crash-reporting beacons, and no pre-configured piracy trackers.
