@@ -1,6 +1,6 @@
 # SlipStream-web
 
-Static documentation and download website for **[Slipstream](https://github.com/suryanshp1/SlipStream-app)**, built with **Astro 5** (`output: 'static'`) and deployed to Cloudflare Pages (`https://slipstream-web.pages.dev`).
+Static documentation and download website for **[Slipstream](https://github.com/suryanshp1/SlipStream-app)**, built with **Astro 5** (`output: 'static'`) and deployed directly to Cloudflare Pages (`https://slipstream-web.pages.dev`) via Wrangler.
 
 ## Local Development
 
@@ -16,30 +16,40 @@ npm run build
 npm run preview
 ```
 
-## Cloudflare Pages Deployment
+## Deploy to Cloudflare Pages
 
-`.github/workflows/deploy.yml` builds `dist/` and deploys it to Cloudflare Pages via `cloudflare/wrangler-action@v3` on `push` to `main`, `repository_dispatch` (`release_published`), and manual `workflow_dispatch`.
-
-### Required GitHub Repository Secrets & Variables
-
-- **Secrets**:
-  - `CLOUDFLARE_API_TOKEN` — Cloudflare API token with **Account → Cloudflare Pages → Edit** permission.
-  - `CLOUDFLARE_ACCOUNT_ID` — Your Cloudflare Account ID.
-  - `APP_RELEASE_TOKEN` *(optional)* — Read-only PAT if `SlipStream-app` is private at build time (otherwise `GITHUB_TOKEN` works automatically for public repos).
-- **Variables *(optional)***:
-  - `CLOUDFLARE_PROJECT_NAME` — Defaults to `slipstream-web`.
-  - `SITE_URL` — Canonical site URL used by Astro (defaults to `https://slipstream-web.pages.dev`; set this if using a custom domain).
-
-### Manual / Direct Wrangler Deploy
+1. Authenticate Wrangler once:
 
 ```bash
-npm run build
-npx wrangler pages deploy dist --project-name=slipstream-web
+npx wrangler login
 ```
 
-If using Cloudflare Pages' native Git integration instead of GitHub Actions, set **Build command** to `npm run build` and **Build output directory** to `dist` (note that native Git integration does not trigger on `repository_dispatch` events from `SlipStream-app`).
+2. Create the Cloudflare Pages project once (if it does not exist yet):
+
+```bash
+npx wrangler pages project create slipstream-web --production-branch=main
+```
+
+3. Build and deploy directly with npm:
+
+```bash
+npm run deploy
+```
+
+- `npm run deploy` runs `npm run build && npx wrangler pages deploy dist --project-name slipstream-web` (update `slipstream-web` in `package.json` and `wrangler.toml` if you use a different default project name).
+- To deploy to another Cloudflare Pages project name without editing files:
+
+```bash
+npm run deploy:project -- <your-project-name>
+```
+
+- If using a custom domain instead of `https://slipstream-web.pages.dev`, set `SITE_URL`:
+
+```bash
+SITE_URL=https://your-domain.example npm run deploy
+```
 
 ## Release Integration
 
 - At build time, `src/lib/github.ts` queries `https://api.github.com/repos/suryanshp1/SlipStream-app/releases/latest` to embed the latest version, `.dmg` download URL, file size, SHA-256 checksum, and release notes into static HTML.
-- When `SlipStream-app` publishes a new `v*` tag, `.github/workflows/release-macos.yml` sends a `repository_dispatch` (`event_type: release_published`) via `WEB_DISPATCH_TOKEN` to trigger `.github/workflows/deploy.yml` and redeploy Cloudflare Pages automatically.
+- After publishing a new `SlipStream-app` release, run `npm run deploy` in this repo so the newly built static HTML embeds the latest version, `.dmg` URL, and SHA-256 checksum.

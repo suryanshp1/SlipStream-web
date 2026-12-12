@@ -7,10 +7,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name slipstream-web",
+    "deploy:project": "npm run build && npx wrangler pages deploy dist --project-name"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",
     "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

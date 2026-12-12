@@ -51,14 +51,14 @@ GitHub Actions (`.github/workflows/release-macos.yml` on `macos-15`):
 4. Ad-hoc signs inside-out (`codesign --force --sign -`) by default, or uses Hardened Runtime + `xcrun notarytool` + stapling when Apple Developer ID secrets are configured.
 5. Generates `release/Slipstream_X.Y.Z_aarch64.dmg.sha256` and attaches `.dmg` + `.sha256` to GitHub Release `vX.Y.Z`.
 6. Updates `suryanshp1/homebrew-tap` (`Casks/slipstream.rb`) if `HOMEBREW_TAP_TOKEN` is set.
-7. Dispatches `release_published` to `suryanshp1/SlipStream-web` if `WEB_DISPATCH_TOKEN` is set.
+7. *(Optional)* Dispatches `release_published` to `suryanshp1/SlipStream-web` if `WEB_DISPATCH_TOKEN` is set (`SlipStream-web` now deploys directly via `npm run deploy` using Wrangler).
 
 ## 4. Required GitHub Actions Secrets (`SlipStream-app`)
 
 | Secret | Purpose |
 | :--- | :--- |
 | `HOMEBREW_TAP_TOKEN` | Fine-grained PAT (`Contents: Read and write`) for `suryanshp1/homebrew-tap` |
-| `WEB_DISPATCH_TOKEN` | Fine-grained PAT (`Actions: Read and write`, `Contents: Read`) for `suryanshp1/SlipStream-web` |
+| `WEB_DISPATCH_TOKEN` | *(Optional / legacy)* Fine-grained PAT for `suryanshp1/SlipStream-web` |
 | `APPLE_CERTIFICATE_P12_BASE64` | *(Optional)* Base64 Developer ID Application `.p12` |
 | `APPLE_CERTIFICATE_PASSWORD` | *(Optional)* `.p12` export password |
 | `APPLE_SIGNING_IDENTITY` | *(Optional)* e.g. `Developer ID Application: Name (TEAMID)` |
@@ -81,6 +81,8 @@ brew update
 brew install --cask slipstream # or: brew upgrade --cask slipstream
 xattr -cr /Applications/Slipstream.app
 slipstream --help
+# 3. Rebuild and deploy SlipStream-web to Cloudflare Pages
+npm run deploy
 ```
 
 Confirm `https://slipstream-web.pages.dev` displays `vX.Y.Z` and the `.dmg` link resolves cleanly.
