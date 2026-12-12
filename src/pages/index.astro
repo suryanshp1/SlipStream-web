@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroDownload from '../components/HeroDownload.astro';
+import AppShowcase from '../components/AppShowcase.astro';
 import FeatureGrid from '../components/FeatureGrid.astro';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
 import ComparisonTable from '../components/ComparisonTable.astro';
@@ -12,6 +13,7 @@ const release = await getLatestRelease();
 <BaseLayout title="Slipstream — Native Apple Silicon BitTorrent Client">
   <div class="container">
     <HeroDownload release={release} />
+    <AppShowcase release={release} />
     <FeatureGrid />
     <ArchitectureDiagram />
     <ComparisonTable release={release} />
