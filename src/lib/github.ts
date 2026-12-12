@@ -20,7 +20,19 @@ export interface SlipstreamRelease {
 }
 
 export const REPO_SLUG = 'suryanshp1/SlipStream-app';
+export const REPO_URL = `https://github.com/${REPO_SLUG}`;
+export const RELEASES_URL = `${REPO_URL}/releases`;
+export const HOMEBREW_TAP_URL = 'https://github.com/suryanshp1/homebrew-tap';
+export const HOMEBREW_CASK_URL = `${HOMEBREW_TAP_URL}/blob/main/Casks/slipstream.rb`;
+export const HOMEBREW_TAP_CMD = 'brew tap suryanshp1/tap && brew install --cask slipstream';
+export const HOMEBREW_ONELINE_CMD = 'brew install --cask suryanshp1/tap/slipstream';
+export const HOMEBREW_UPGRADE_CMD = 'brew update && brew upgrade --cask slipstream';
+export const HOMEBREW_UNINSTALL_CMD = 'brew uninstall --cask slipstream';
+export const GATEKEEPER_CMD = 'xattr -cr /Applications/Slipstream.app';
+
 const FALLBACK_VERSION = '1.0.0';
+const FALLBACK_SHA256 = '5655ccaffd741cb2f6297453244c69ab9321f5b255c5d8be889ac02f4583bad7';
+const FALLBACK_DMG_BYTES = 4977588;
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return 'Apple Silicon DMG';
@@ -46,19 +58,22 @@ function normalizeSha256(raw: string): string | null {
 }
 
 export async function getLatestRelease(): Promise<SlipstreamRelease> {
+  const fallbackTag = `v${FALLBACK_VERSION}`;
   const fallbackDmgName = `Slipstream_${FALLBACK_VERSION}_aarch64.dmg`;
-  const releasesLatestUrl = `https://github.com/${REPO_SLUG}/releases/latest`;
+  const fallbackReleaseUrl = `${REPO_URL}/releases/tag/${fallbackTag}`;
+  const fallbackDmgUrl = `${REPO_URL}/releases/download/${fallbackTag}/${fallbackDmgName}`;
+  const fallbackShaUrl = `${fallbackDmgUrl}.sha256`;
   const fallback: SlipstreamRelease = {
     version: FALLBACK_VERSION,
-    tagName: `v${FALLBACK_VERSION}`,
-    publishedAt: '',
-    publishedDateFormatted: '',
-    htmlUrl: releasesLatestUrl,
-    dmgUrl: releasesLatestUrl,
+    tagName: fallbackTag,
+    publishedAt: '2026-12-12T11:11:58Z',
+    publishedDateFormatted: formatReleaseDate('2026-12-12T11:11:58Z'),
+    htmlUrl: fallbackReleaseUrl,
+    dmgUrl: fallbackDmgUrl,
     dmgName: fallbackDmgName,
-    dmgSizeFormatted: 'Apple Silicon DMG',
-    sha256Url: releasesLatestUrl,
-    sha256Hash: null,
+    dmgSizeFormatted: formatBytes(FALLBACK_DMG_BYTES),
+    sha256Url: fallbackShaUrl,
+    sha256Hash: FALLBACK_SHA256,
     body: '',
     isFallback: true,
   };
@@ -106,6 +121,8 @@ export async function getLatestRelease(): Promise<SlipstreamRelease> {
     }
 
     const publishedAt: string = data.published_at ?? '';
+
+    const releasesLatestUrl = `${REPO_URL}/releases/latest`;
 
     return {
       version,

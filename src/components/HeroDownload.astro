@@ -1,5 +1,12 @@
 ---
-import type { SlipstreamRelease } from '../lib/github';
+import {
+  GATEKEEPER_CMD,
+  HOMEBREW_CASK_URL,
+  HOMEBREW_ONELINE_CMD,
+  HOMEBREW_TAP_CMD,
+  HOMEBREW_TAP_URL,
+  type SlipstreamRelease,
+} from '../lib/github';
 import CopyCommand from './CopyCommand.astro';
 
 interface Props {
@@ -13,76 +20,217 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 const verifyCmd = `shasum -a 256 -c ${release.dmgName}.sha256`;
 ---
 
-<section class="hero" data-release-hero data-fallback={release.isFallback ? 'true' : 'false'}>
-  <div class="hero-badges">
-    <span class="pill pill--emerald">
-      <span class="dot"></span>
-      Zero-Leak VPN Sentinel
-    </span>
-    <span class="pill pill--cyan mono" data-hero-version>
-      v{release.version} • macOS 13.0+ (Ventura) • Apple Silicon (M1/M2/M3/M4)
-    </span>
-  </div>
-
-  <h1>
-    Native macOS BitTorrent.<br />
-    <span class="accent">Pure Rust. Zero Bloat.</span>
-  </h1>
-
-  <p class="hero-sub">
-    Built for Apple Silicon with Tauri v2, <code>IP_BOUND_IF</code> VPN socket locking,
-    instant IINA &amp; VLC HTTP 206 streaming, and zero-footprint background mode.
-  </p>
-
-  <div class="cta-row">
-    <a href={release.dmgUrl} class="btn btn--primary" data-hero-dmg-link>
-      <span data-hero-dmg-label>
-        {release.isFallback ? 'Download on GitHub Releases (.dmg)' : 'Download for Apple Silicon (.dmg)'}
+<section class="hero-wrap" data-release-hero data-fallback={release.isFallback ? 'true' : 'false'}>
+  <div class="hero-banner card-shadow">
+    <div class="hero-badges">
+      <span class="tag tag--butter">
+        <span class="square-dot"></span>
+        Zero-Leak VPN Sentinel
       </span>
-      <span class="mono size-tag" data-hero-dmg-size>{release.dmgSizeFormatted}</span>
-    </a>
-    <a href={`${base}download`} class="btn">
-      Checksums &amp; Release Notes
-    </a>
+      <span class="tag tag--lavender mono" data-hero-version>
+        {release.tagName} • macOS 13.0+ • Apple Silicon
+      </span>
+      {release.publishedDateFormatted && (
+        <span class="tag tag--peach mono">
+          Released {release.publishedDateFormatted}
+        </span>
+      )}
+    </div>
+
+    <h1 class="display-hero">
+      Native macOS BitTorrent.<br />
+      <em>Pure Rust. Zero Bloat.</em>
+    </h1>
+
+    <p class="hero-sub">
+      Built for Apple Silicon with Tauri v2, <code>IP_BOUND_IF</code> VPN socket locking,
+      instant IINA &amp; VLC HTTP 206 streaming, and zero-footprint background mode.
+    </p>
+
+    <div class="cta-row">
+      <a href={release.dmgUrl} class="btn btn--primary" data-hero-dmg-link>
+        <span data-hero-dmg-label>
+          Download {release.tagName} (.dmg)
+        </span>
+        <span class="mono size-tag" data-hero-dmg-size>{release.dmgSizeFormatted}</span>
+      </a>
+      <a
+        href={release.htmlUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--secondary"
+        data-hero-release-link
+      >
+        GitHub Release ({release.tagName}) ↗
+      </a>
+      <a href={`${base}download`} class="btn btn--white">
+        All Install Options &amp; SHA-256
+      </a>
+    </div>
   </div>
 
-  <div class="brew-panel surface-card">
-    <CopyCommand
-      label="Install via Homebrew Tap"
-      command="brew tap suryanshp1/tap && brew install --cask slipstream"
-    />
-
-    <details class="details-box">
-      <summary>Verify SHA-256 checksum ({release.dmgName})</summary>
-      <div class="sha-details">
-        <CopyCommand command={verifyCmd} />
-        {release.sha256Hash ? (
-          <div class="sha-line mono" data-hero-sha-wrap>
-            <span class="sha-label">SHA-256:</span>
-            <span class="sha-val" data-hero-sha>{release.sha256Hash}</span>
-          </div>
-        ) : (
-          <div class="sha-line muted-small">
-            Download <code>{release.dmgName}.sha256</code> alongside the installer from{' '}
-            <a href={release.sha256Url} data-hero-sha-link>GitHub Releases</a>.
-          </div>
-        )}
+  <div class="install-switcher-wrap">
+    <div class="switcher-head">
+      <div class="tab-switcher" role="tablist" aria-label="Choose installation method">
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-homebrew"
+          aria-controls="panel-homebrew"
+          aria-selected="true"
+          data-tab-target="homebrew"
+        >
+          Homebrew Cask
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-dmg"
+          aria-controls="panel-dmg"
+          aria-selected="false"
+          tabindex="-1"
+          data-tab-target="dmg"
+        >
+          Direct Release &amp; SHA-256
+        </button>
       </div>
-    </details>
+    </div>
 
-    <div class="callout callout--amber gatekeeper-mini">
-      <div class="callout-title">First-Launch Gatekeeper Notice (Ad-hoc Signed)</div>
-      <p>
-        On macOS 15+ Sequoia, open <strong>Slipstream</strong> once → click <strong>Done</strong> →{' '}
-        <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or run{' '}
-        <code>xattr -cr /Applications/Slipstream.app</code>.{' '}
-        <a href={`${base}download#gatekeeper`}>Full instructions →</a>
-      </p>
+    <div
+      id="panel-homebrew"
+      role="tabpanel"
+      aria-labelledby="tab-homebrew"
+      class="install-panel card-shadow card-lavender"
+      data-tab-panel="homebrew"
+    >
+      <div class="panel-top">
+        <div>
+          <span class="tag tag--butter">Recommended • CLI + GUI</span>
+          <h2>Install via Homebrew Tap</h2>
+          <p>
+            Installs <code>Slipstream.app</code> into <code>/Applications</code> and links{' '}
+            <code>slipstream</code> CLI into your <code>PATH</code>.
+          </p>
+        </div>
+        <div class="panel-links">
+          <a href={HOMEBREW_TAP_URL} target="_blank" rel="noopener noreferrer" class="btn btn--white">
+            Tap Repo ↗
+          </a>
+          <a href={HOMEBREW_CASK_URL} target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+            Cask Formula ↗
+          </a>
+        </div>
+      </div>
+
+      <hr class="rule-ink" />
+
+      <div class="cmd-grid">
+        <CopyCommand label="Single-Command Install" command={HOMEBREW_ONELINE_CMD} />
+        <CopyCommand label="Or Tap First, Then Install" command={HOMEBREW_TAP_CMD} />
+      </div>
+
+      <hr class="rule-ink" />
+
+      <div class="gatekeeper-strip">
+        <div class="gatekeeper-head">
+          <span class="tag tag--peach">Ad-Hoc Signed • macOS Gatekeeper</span>
+          <button
+            type="button"
+            class="info-tip"
+            aria-label="Why does Gatekeeper appear on first launch?"
+            data-tip="Slipstream builds are ad-hoc signed without a paid Apple Developer ID certificate. Clear quarantine or allow once in System Settings."
+          >
+            i
+          </button>
+        </div>
+        <p>
+          After installing via Homebrew or DMG, clear the download quarantine attribute or allow under{' '}
+          <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.{' '}
+          <a href={`${base}download#gatekeeper`}>Full Gatekeeper guide →</a>
+        </p>
+        <CopyCommand label="Clear Quarantine in Terminal" command={GATEKEEPER_CMD} />
+      </div>
+    </div>
+
+    <div
+      id="panel-dmg"
+      role="tabpanel"
+      aria-labelledby="tab-dmg"
+      class="install-panel card-shadow card-peach"
+      data-tab-panel="dmg"
+      hidden
+    >
+      <div class="panel-top">
+        <div>
+          <span class="tag tag--lavender">Signed Disk Image • {release.tagName}</span>
+          <h2>Direct Released App &amp; Checksum</h2>
+          <p>
+            Download the verified Apple Silicon <code>.dmg</code> directly from GitHub Releases and confirm its SHA-256 digest.
+          </p>
+        </div>
+        <div class="panel-links">
+          <a href={release.dmgUrl} class="btn btn--primary" data-panel-dmg-link>
+            Download {release.dmgName}
+          </a>
+          <a href={release.sha256Url} class="btn btn--white" data-panel-sha-link>
+            Download .sha256
+          </a>
+        </div>
+      </div>
+
+      <hr class="rule-ink" />
+
+      <div class="cmd-grid">
+        <CopyCommand label="Verify Checksum in Terminal" command={verifyCmd} />
+        <CopyCommand label="Clear Gatekeeper Quarantine" command={GATEKEEPER_CMD} />
+      </div>
+
+      {release.sha256Hash && (
+        <div class="sha-row mono">
+          <span class="label-token">Expected SHA-256:</span>
+          <code data-hero-sha>{release.sha256Hash}</code>
+        </div>
+      )}
     </div>
   </div>
 </section>
 
 <script>
+  // Tab switcher with ARIA + arrow-key navigation
+  const tabList = document.querySelector<HTMLElement>('[role="tablist"]');
+  if (tabList) {
+    const tabs = Array.from(tabList.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+
+    const activateTab = (nextTab: HTMLButtonElement) => {
+      const target = nextTab.dataset.tabTarget;
+      tabs.forEach((t) => {
+        const active = t === nextTab;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((p) => {
+        p.hidden = p.dataset.tabPanel !== target;
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const next = tabs[(idx + dir + tabs.length) % tabs.length];
+          activateTab(next);
+          next.focus();
+        }
+      });
+    });
+  }
+
+  // Hydrate latest release if built offline/fallback
   const hero = document.querySelector<HTMLElement>('[data-release-hero]');
   if (hero?.dataset.fallback === 'true') {
     fetch('https://api.github.com/repos/suryanshp1/SlipStream-app/releases/latest', {
@@ -92,20 +240,37 @@ const verifyCmd = `shasum -a 256 -c ${release.dmgName}.sha256`;
       .then((data) => {
         if (!data || !Array.isArray(data.assets)) return;
         const version = String(data.tag_name ?? '').replace(/^v/, '');
+        const tag = String(data.tag_name ?? `v${version}`);
         const dmg =
           data.assets.find((a: { name?: string }) => a.name?.endsWith('_aarch64.dmg')) ??
           data.assets.find((a: { name?: string }) => a.name?.endsWith('.dmg'));
+        const sha = data.assets.find((a: { name?: string }) => a.name?.endsWith('.dmg.sha256'));
         if (!version || !dmg?.browser_download_url) return;
 
         const verEl = hero.querySelector('[data-hero-version]');
         const linkEl = hero.querySelector<HTMLAnchorElement>('[data-hero-dmg-link]');
+        const panelDmgLink = hero.querySelector<HTMLAnchorElement>('[data-panel-dmg-link]');
+        const panelShaLink = hero.querySelector<HTMLAnchorElement>('[data-panel-sha-link]');
+        const releaseLink = hero.querySelector<HTMLAnchorElement>('[data-hero-release-link]');
         const labelEl = hero.querySelector('[data-hero-dmg-label]');
         const sizeEl = hero.querySelector('[data-hero-dmg-size]');
-        if (verEl) verEl.textContent = `v${version} • macOS 13.0+ (Ventura) • Apple Silicon (M1/M2/M3/M4)`;
+
+        if (verEl) verEl.textContent = `${tag} • macOS 13.0+ • Apple Silicon`;
         if (linkEl && String(dmg.browser_download_url).startsWith('https://github.com/')) {
           linkEl.href = dmg.browser_download_url;
         }
-        if (labelEl) labelEl.textContent = 'Download for Apple Silicon (.dmg)';
+        if (panelDmgLink && String(dmg.browser_download_url).startsWith('https://github.com/')) {
+          panelDmgLink.href = dmg.browser_download_url;
+          if (dmg.name) panelDmgLink.textContent = `Download ${dmg.name}`;
+        }
+        if (panelShaLink && sha?.browser_download_url && String(sha.browser_download_url).startsWith('https://github.com/')) {
+          panelShaLink.href = sha.browser_download_url;
+        }
+        if (releaseLink && typeof data.html_url === 'string' && data.html_url.startsWith('https://github.com/')) {
+          releaseLink.href = data.html_url;
+          releaseLink.textContent = `GitHub Release (${tag}) ↗`;
+        }
+        if (labelEl) labelEl.textContent = `Download ${tag} (.dmg)`;
         if (sizeEl && typeof dmg.size === 'number' && dmg.size > 0) {
           sizeEl.textContent = `${(dmg.size / (1024 * 1024)).toFixed(1)} MB`;
         }
@@ -115,86 +280,149 @@ const verifyCmd = `shasum -a 256 -c ${release.dmgName}.sha256`;
 </script>
 
 <style>
-  .hero {
-    padding: 48px 0 32px;
-    max-width: 800px;
+  .hero-wrap {
+    padding-top: 3.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .hero-banner {
+    padding: 3.5rem 2.5rem;
+    text-align: center;
+    max-width: 920px;
+    margin: 0 auto;
   }
 
   .hero-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
+    justify-content: center;
+    gap: 0.625rem;
+    margin-bottom: 1.75rem;
   }
 
   h1 {
-    margin: 0 0 16px;
-    font-size: clamp(34px, 5vw, 52px);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    margin: 0 0 1.25rem;
   }
 
-  .accent {
-    color: var(--accent-cyan);
+  h1 em {
+    font-style: italic;
   }
 
   .hero-sub {
-    margin: 0 0 28px;
-    font-size: 17px;
-    color: var(--text-secondary);
-    max-width: 650px;
+    margin: 0 auto 2rem;
+    max-width: 640px;
+    font-size: var(--text-body);
+    color: var(--ink);
   }
 
   .cta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 24px;
+    justify-content: center;
+    gap: 1rem;
   }
 
   .size-tag {
-    font-size: 12px;
-    opacity: 0.85;
-    padding-left: 4px;
+    font-size: 0.75rem;
+    padding-left: 0.25rem;
   }
 
-  .brew-panel {
-    padding: 18px;
+  .install-switcher-wrap {
+    max-width: 920px;
+    margin: 2rem auto 0;
+  }
+
+  .switcher-head {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .install-panel {
+    padding: var(--card-pad);
+  }
+
+  .panel-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .panel-top h2 {
+    margin: 0.625rem 0 0.375rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .panel-top p {
+    margin: 0;
+    font-size: var(--text-small);
+    max-width: 520px;
+  }
+
+  .panel-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .gatekeeper-strip {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 0.75rem;
   }
 
-  .sha-details {
+  .gatekeeper-head {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 0.5rem;
   }
 
-  .sha-line {
-    font-size: 12px;
-    color: var(--text-muted);
+  .gatekeeper-strip p {
+    margin: 0;
+    font-size: var(--text-small);
+  }
+
+  .sha-row {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
     word-break: break-all;
   }
 
-  .sha-label {
-    color: var(--text-secondary);
-    margin-right: 6px;
-  }
+  @media (max-width: 600px) {
+    .hero-wrap {
+      padding-top: 2rem;
+    }
 
-  .muted-small {
-    font-family: var(--font-ui);
-    color: var(--text-secondary);
-  }
+    .hero-banner {
+      padding: 2rem 1rem;
+    }
 
-  .gatekeeper-mini p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 13.5px;
-    line-height: 1.5;
-  }
+    .cta-row .btn {
+      width: 100%;
+    }
 
-  .gatekeeper-mini strong {
-    color: var(--text-primary);
+    .panel-links {
+      width: 100%;
+    }
+
+    .panel-links .btn {
+      flex: 1;
+    }
   }
 </style>

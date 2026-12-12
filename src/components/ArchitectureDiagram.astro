@@ -1,35 +1,85 @@
 ---
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
 const planes = [
   {
-    badge: 'Plane 1 • Control & Telemetry',
-    title: 'Svelte 5 UI (WKWebView)',
-    summary: '4 Hz viewport-scoped Channel stream with 58px virtualized rows. Destroys WKWebView on close for 0% UI CPU.',
-    meta: 'src/ + tauri::ipc::Channel',
+    colorClass: 'card-lavender',
+    btnClass: 'btn--primary',
+    badge: 'Plane 01',
+    title: 'Control & Telemetry',
+    subtitle: 'Svelte 5 UI inside WKWebView',
+    metric: '0% CPU',
+    terms: 'When window closed • Menu Bar stays live',
+    summary: '4 Hz viewport-scoped Channel stream with 58px virtualized rows. Closing the window destroys WKWebView completely.',
+    ctaLabel: 'Getting Started',
+    ctaHref: `${base}docs/getting-started`,
+    bullets: [
+      'src/ + tauri::ipc::Channel',
+      'Keyboard-first Intake Modal (⌘N)',
+      'Live Inspector Drawer & speed graph',
+    ],
   },
   {
-    badge: 'Plane 2 • Pure-Rust Engine',
-    title: 'SlipstreamDaemon',
-    summary: 'Async TorrentEngine over vendored librqbit, RC4/DH MSE/PE encryption, Malware Shield, and IOKit power guards.',
-    meta: 'slipstream-core + slipstream-mse',
+    colorClass: 'card-peach',
+    btnClass: 'btn--primary',
+    badge: 'Plane 02',
+    title: 'Pure-Rust Engine',
+    subtitle: 'SlipstreamDaemon (Tokio)',
+    metric: 'librqbit',
+    terms: 'slipstream-core + slipstream-mse',
+    summary: 'Async TorrentEngine with RC4/DH MSE/PE encryption, Malware File-Tree Shield, and IOKit power guards.',
+    ctaLabel: 'Security Model',
+    ctaHref: `${base}docs/security`,
+    bullets: [
+      'No C++ FFI or libtorrent bridge',
+      'DH subgroup-confinement validation',
+      'Battery, thermal & disk space guards',
+    ],
   },
   {
-    badge: 'Plane 3 • Kernel Network Lock',
-    title: 'Smart VPN Sentinel',
-    summary: 'Binds sockets via IP_BOUND_IF / IPV6_BOUND_IF, filters Apple utun0, and rebinds on SCDynamicStore / wake events.',
-    meta: 'slipstream-net + DNS leak check',
+    colorClass: 'card-butter',
+    btnClass: 'card-lavender',
+    btnOverride: 'btn--primary',
+    badge: 'Plane 03',
+    title: 'Kernel Network Lock',
+    subtitle: 'Smart VPN Sentinel',
+    metric: 'utun*',
+    terms: 'IP_BOUND_IF / IPV6_BOUND_IF',
+    summary: 'Binds peer, tracker, and search sockets directly to your VPN tunnel, filters Apple utun0, and halts on wake/drop.',
+    ctaLabel: 'VPN Sentinel Docs',
+    ctaHref: `${base}docs/vpn-sentinel`,
+    bullets: [
+      'SCDynamicStore live rebinding',
+      'NSWorkspaceDidWakeNotification guard',
+      'macOS DNS interface leak diagnostics',
+    ],
   },
   {
-    badge: 'Plane 4 • External Ecosystem',
-    title: 'CLI, MCP, IINA/VLC & *arr',
-    summary: '0600 ipc.sock for slipstream-cli, Raycast, Shortcuts, and MCP stdio; localhost HTTP 206 + qBit Web API v2.',
-    meta: '127.0.0.1 + ipc.sock',
+    colorClass: 'card-coral',
+    btnClass: 'btn--secondary',
+    badge: 'Plane 04',
+    title: 'External Ecosystem',
+    subtitle: 'CLI, MCP, IINA/VLC & *arr',
+    metric: 'ipc.sock',
+    terms: '0600 Unix socket + 127.0.0.1 HTTP',
+    summary: 'Headless slipstream-cli, Raycast, Shortcuts, MCP stdio, localhost HTTP 206 streaming, and qBit Web API v2.',
+    ctaLabel: 'CLI & Automation',
+    ctaHref: `${base}docs/cli-automation`,
+    bullets: [
+      '256-bit token HTTP 206 byte-range',
+      'Torznab & BYO Cardigann YAML',
+      'Sonarr / Radarr qBit v2 API',
+    ],
   },
 ];
 ---
 
-<section class="arch-section surface-card">
-  <div class="arch-head">
-    <h2>Four-Plane Native Architecture</h2>
+<section class="arch-section">
+  <div class="section-head">
+    <span class="tag tag--coral">System Architecture</span>
+    <h2 class="display-section">Four-Plane Native Design</h2>
     <p>
       WKWebView unloads completely when closed while the Rust Tokio daemon, Menu Bar HUD, and HTTP 206 streamer stay active.
     </p>
@@ -37,18 +87,46 @@ const planes = [
 
   <div class="planes-grid">
     {planes.map((plane) => (
-      <div class="plane-card">
-        <span class="plane-badge mono">{plane.badge}</span>
-        <h3>{plane.title}</h3>
-        <p>{plane.summary}</p>
-        <div class="plane-meta mono">{plane.meta}</div>
-      </div>
+      <article class={`plane-card card-shadow ${plane.colorClass}`}>
+        <div class="plane-title-row">
+          <span class="tag">{plane.badge}</span>
+          <span class="plane-name">{plane.title}</span>
+        </div>
+        <p class="plane-subtitle">{plane.subtitle}</p>
+
+        <hr class="rule-ink" />
+
+        <div class="display-price plane-metric">{plane.metric}</div>
+        <div class="plane-terms mono">{plane.terms}</div>
+
+        <a href={plane.ctaHref} class={`btn btn--full ${plane.btnOverride ?? plane.btnClass}`}>
+          {plane.ctaLabel}
+        </a>
+
+        <hr class="rule-ink" />
+
+        <p class="plane-summary">{plane.summary}</p>
+
+        <ul class="check-list">
+          {plane.bullets.map((b) => (
+            <li>
+              <span class="check-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 6.2L4.8 9L10 3" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
+              </span>
+              <span>{b}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
     ))}
   </div>
 
-  <details class="details-box arch-ascii">
-    <summary>View ASCII Data-Flow Topology</summary>
-    <pre class="mono"><code>┌─────────────────────────────────────────────────────────────────────────┐
+  <div class="ascii-wrap card-shadow">
+    <details class="details-box" open>
+      <summary>ASCII Data-Flow Topology (macOS 13+ arm64)</summary>
+      <pre class="mono"><code>┌─────────────────────────────────────────────────────────────────────────┐
 │ Slipstream.app (macOS 13+ arm64)                                        │
 │                                                                         │
 │  [Svelte 5 UI (WKWebView)] ── 4 Hz Channel ──▶ [SlipstreamDaemon]       │
@@ -57,70 +135,106 @@ const planes = [
 │  [slipstream-cli / Raycast] ── ipc.sock ─────▶ ├─ librqbit (BitTorrent) │
 │  [IINA / VLC / *arr] ───────── 127.0.0.1 ────▶ └─ HTTP 206 + qBit v2    │
 └─────────────────────────────────────────────────────────────────────────┘</code></pre>
-  </details>
+    </details>
+  </div>
 </section>
 
 <style>
   .arch-section {
-    margin-top: 32px;
-    padding: 24px;
+    padding-top: var(--section-pad);
   }
 
-  .arch-head h2 {
-    margin: 0 0 6px;
-    font-size: 20px;
+  .section-head {
+    margin-bottom: 2rem;
   }
 
-  .arch-head p {
-    margin: 0 0 18px;
-    color: var(--text-secondary);
-    font-size: 14px;
+  .section-head h2 {
+    margin: 0.75rem 0 0.5rem;
+  }
+
+  .section-head p {
+    margin: 0;
+    max-width: 640px;
+    font-size: var(--text-body);
   }
 
   .planes-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px;
-    margin-bottom: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+    margin-bottom: 1.5rem;
   }
 
   .plane-card {
-    background: rgba(9, 13, 20, 0.72);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 16px;
+    padding: var(--card-pad);
     display: flex;
     flex-direction: column;
-    gap: 8px;
   }
 
-  .plane-badge {
-    font-size: 11px;
-    color: var(--accent-cyan);
-    font-weight: 600;
+  .plane-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
   }
 
-  .plane-card h3 {
+  .plane-name {
+    font-size: var(--text-body);
+  }
+
+  .plane-subtitle {
     margin: 0;
-    font-size: 15.5px;
-    color: var(--text-primary);
+    font-size: var(--text-small);
+    color: var(--ink);
+    min-height: 2.6em;
   }
 
-  .plane-card p {
+  .plane-metric {
+    font-size: clamp(2.125rem, 3vw, 3.25rem);
+    margin-bottom: 0.375rem;
+  }
+
+  .plane-terms {
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+    min-height: 2.2em;
+  }
+
+  .plane-summary {
+    margin: 0 0 1rem;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+
+  .ascii-wrap {
+    padding: 0;
+  }
+
+  .ascii-wrap .details-box {
+    border: 0;
+    background: var(--surface);
+  }
+
+  .ascii-wrap pre {
     margin: 0;
-    font-size: 13px;
-    color: var(--text-secondary);
-    flex: 1;
+    box-shadow: none;
   }
 
-  .plane-meta {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    padding-top: 6px;
-    border-top: 1px solid var(--border-subtle);
+  @media (max-width: 1024px) {
+    .planes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
-  .arch-ascii pre {
-    margin: 0;
+  @media (max-width: 600px) {
+    .planes-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .plane-subtitle,
+    .plane-terms {
+      min-height: 0;
+    }
   }
 </style>

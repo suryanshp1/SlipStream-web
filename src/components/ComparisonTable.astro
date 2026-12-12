@@ -1,0 +1,261 @@
+---
+import {
+  HOMEBREW_ONELINE_CMD,
+  HOMEBREW_TAP_URL,
+  type SlipstreamRelease,
+} from '../lib/github';
+
+interface Props {
+  release: SlipstreamRelease;
+}
+
+const { release } = Astro.props;
+
+const rows = [
+  {
+    group: 'Distribution & Installation',
+    items: [
+      { feature: 'Native macOS arm64 Binary', gui: true, cli: true, brew: true },
+      { feature: 'Auto-linked slipstream in PATH', gui: false, cli: true, brew: true },
+      { feature: 'Signed Release Checksum (.sha256)', gui: true, cli: true, brew: true },
+      { feature: 'Single-command upgrade (brew upgrade)', gui: false, cli: false, brew: true },
+    ],
+  },
+  {
+    group: 'Networking & Security',
+    items: [
+      { feature: 'IP_BOUND_IF VPN Socket Lock', gui: true, cli: true, brew: true },
+      { feature: 'SCDynamicStore Wake & Drop Guard', gui: true, cli: true, brew: true },
+      { feature: 'Malware File-Tree Payload Shield', gui: true, cli: true, brew: true },
+      { feature: 'com.apple.quarantine xattr Stamping', gui: true, cli: true, brew: true },
+    ],
+  },
+  {
+    group: 'Streaming & Automation',
+    items: [
+      { feature: 'Localhost HTTP 206 (IINA / VLC)', gui: true, cli: true, brew: true },
+      { feature: '0600 Unix Socket (ipc.sock + --json)', gui: true, cli: true, brew: true },
+      { feature: 'Torznab, Cardigann YAML & qBit Web API v2', gui: true, cli: true, brew: true },
+      { feature: 'Menu Bar HUD & Zero-CPU Background', gui: true, cli: false, brew: true },
+    ],
+  },
+];
+---
+
+<section class="compare-section">
+  <div class="section-head">
+    <span class="tag tag--lavender">Compare Surfaces</span>
+    <h2 class="display-section">Every Workflow Covered</h2>
+    <p>
+      Whether you prefer the native <code>Slipstream.app</code> UI, headless <code>slipstream-cli</code> scripting, or managed updates via Homebrew Cask.
+    </p>
+  </div>
+
+  <div class="table-scroll">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th class="col-feature">Capability</th>
+          <th class="col-tier card-lavender">
+            <span class="tier-label">Direct Release</span>
+            <a href={release.dmgUrl} class="tier-link mono">{release.tagName} .dmg ↗</a>
+          </th>
+          <th class="col-tier card-peach">
+            <span class="tier-label">slipstream-cli</span>
+            <span class="tier-sub mono">ipc.sock + --json</span>
+          </th>
+          <th class="col-tier card-butter">
+            <span class="tier-label">Homebrew Cask</span>
+            <a href={HOMEBREW_TAP_URL} target="_blank" rel="noopener noreferrer" class="tier-link mono">suryanshp1/tap ↗</a>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((group) => (
+          <>
+            <tr class="group-row">
+              <th colspan="4">{group.group}</th>
+            </tr>
+            {group.items.map((item) => (
+              <tr>
+                <td class="feature-name">{item.feature}</td>
+                <td class="check-cell">
+                  {item.gui ? (
+                    <span class="check-icon" aria-label="Included">
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6.2L4.8 9L10 3" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="square" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span class="dash" aria-label="Optional">—</span>
+                  )}
+                </td>
+                <td class="check-cell">
+                  {item.cli ? (
+                    <span class="check-icon" aria-label="Included">
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6.2L4.8 9L10 3" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="square" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span class="dash" aria-label="GUI only">—</span>
+                  )}
+                </td>
+                <td class="check-cell">
+                  {item.brew ? (
+                    <span class="check-icon" aria-label="Included">
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6.2L4.8 9L10 3" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="square" />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span class="dash" aria-label="Not applicable">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="compare-footer card-shadow card-coral">
+    <div class="compare-footer-copy">
+      <span class="tag">Ready to Run</span>
+      <h3>Install Slipstream {release.tagName} now</h3>
+      <p class="mono">{HOMEBREW_ONELINE_CMD}</p>
+    </div>
+    <div class="compare-footer-actions">
+      <a href={release.dmgUrl} class="btn btn--secondary">
+        Download {release.tagName} (.dmg)
+      </a>
+      <a href={release.htmlUrl} target="_blank" rel="noopener noreferrer" class="btn btn--white">
+        Release Page ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .compare-section {
+    padding-top: var(--section-pad);
+  }
+
+  .section-head {
+    margin-bottom: 1.75rem;
+  }
+
+  .section-head h2 {
+    margin: 0.75rem 0 0.5rem;
+  }
+
+  .section-head p {
+    margin: 0;
+    max-width: 640px;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background: transparent;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    border: 1px solid var(--border);
+    padding: 0.875rem 1rem;
+  }
+
+  .col-feature {
+    width: 46%;
+    background: var(--canvas);
+    vertical-align: bottom;
+  }
+
+  .col-tier {
+    width: 18%;
+    text-align: center;
+  }
+
+  .tier-label {
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .tier-link,
+  .tier-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .group-row th {
+    background: var(--action-secondary);
+    text-align: left;
+  }
+
+  .feature-name {
+    font-size: var(--text-small);
+    background: transparent;
+  }
+
+  .check-cell {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .check-cell .check-icon {
+    margin-top: 0;
+  }
+
+  .dash {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+  }
+
+  .compare-footer {
+    margin-top: 2rem;
+    padding: var(--card-pad);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .compare-footer-copy h3 {
+    margin: 0.625rem 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  .compare-footer-copy p {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  .compare-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    .compare-footer-actions {
+      width: 100%;
+    }
+
+    .compare-footer-actions .btn {
+      flex: 1;
+    }
+  }
+</style>

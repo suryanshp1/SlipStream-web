@@ -2,87 +2,160 @@
 const features = [
   {
     tag: 'VPN Sentinel',
+    colorClass: 'card-lavender',
     title: 'Zero-Leak Interface Binding',
     body: 'Binds every peer, tracker, and search socket directly to your VPN utun interface via IP_BOUND_IF / IPV6_BOUND_IF with SCDynamicStore wake-up guards and DNS leak detection.',
+    bullets: [
+      'Filters out Apple system utun0',
+      'Instant transfer halt on tunnel drop',
+    ],
   },
   {
     tag: 'Streaming',
+    colorClass: 'card-peach',
     title: 'Instant IINA & VLC Playback',
     body: 'Localhost HTTP 206 byte-range server with 256-bit capability token, eager first/final 2% moov/Cues pre-fetch, and Watch & Purge scratch mode.',
+    bullets: [
+      'Start watching before download finishes',
+      'Auto-purges temporary scratch media',
+    ],
   },
   {
     tag: 'Pure Rust',
+    colorClass: 'card-butter',
     title: 'No C++ FFI, 0% Idle UI CPU',
     body: 'Async TorrentEngine backed by vendored librqbit + RC4/DH MSE encryption. Closing the window destroys WKWebView while the daemon stays alive in the Menu Bar.',
+    bullets: [
+      'Built on Tokio async runtime',
+      '4 Hz viewport-scoped IPC channel',
+    ],
   },
   {
     tag: 'Automation',
+    colorClass: 'card-coral',
     title: 'CLI, Raycast & *arr Ready',
     body: 'Ships with slipstream-cli, 0600-permissioned ipc.sock, Torznab/Cardigann search, RSS regex rules, and qBittorrent Web API v2 compatibility.',
+    bullets: [
+      'JSON output mode for scripting',
+      'MCP stdio host integration',
+    ],
   },
   {
     tag: 'macOS Hygiene',
+    colorClass: 'card-lavender',
     title: 'Malware Shield & Quarantine',
     body: 'Flags executable payloads (.app, .pkg, .dmg, Mach-O) before download, stamps com.apple.quarantine xattr, and enforces battery/thermal/disk guards.',
+    bullets: [
+      'Pre-download file-tree inspection',
+      'IOKit battery & thermal throttling',
+    ],
   },
   {
     tag: 'Privacy',
+    colorClass: 'card-peach',
     title: 'Zero Telemetry Guarantee',
     body: 'Apache-2.0 open source with zero analytics, zero crash beacons, and zero pre-configured piracy trackers.',
+    bullets: [
+      '100% local execution & state',
+      'Auditable pure-Rust codebase',
+    ],
   },
 ];
 ---
 
 <section class="features-section">
   <div class="section-head">
-    <h2>Engineered for macOS Apple Silicon</h2>
-    <p>Every subsystem is built for native performance, deterministic network safety, and quiet efficiency.</p>
+    <span class="tag tag--butter">Core Capabilities</span>
+    <h2 class="display-section">Engineered for Apple Silicon</h2>
+    <p>Every subsystem is built for native macOS performance, deterministic network safety, and quiet efficiency.</p>
   </div>
-  <div class="grid">
+
+  <div class="features-grid">
     {features.map((f) => (
-      <div class="surface-card card">
-        <span class="pill pill--cyan mono">{f.tag}</span>
+      <article class={`feature-card card-shadow ${f.colorClass}`}>
+        <div class="card-top">
+          <span class="tag">{f.tag}</span>
+        </div>
         <h3>{f.title}</h3>
+        <hr class="rule-ink" />
         <p>{f.body}</p>
-      </div>
+        <hr class="rule-ink" />
+        <ul class="check-list">
+          {f.bullets.map((item) => (
+            <li>
+              <span class="check-icon" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+                  <path d="M2 6.2L4.8 9L10 3" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
     ))}
   </div>
 </section>
 
 <style>
   .features-section {
-    margin-top: 28px;
+    padding-top: var(--section-pad);
+  }
+
+  .section-head {
+    margin-bottom: 2rem;
   }
 
   .section-head h2 {
-    margin: 0 0 6px;
-    font-size: 24px;
-    letter-spacing: -0.02em;
+    margin: 0.75rem 0 0.5rem;
   }
 
   .section-head p {
-    margin: 0 0 22px;
-    color: var(--text-secondary);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    padding: 20px;
-  }
-
-  .card h3 {
-    margin: 12px 0 8px;
-    font-size: 17px;
-  }
-
-  .card p {
     margin: 0;
-    font-size: 14px;
-    color: var(--text-secondary);
+    max-width: 600px;
+    font-size: var(--text-body);
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gutter);
+  }
+
+  .feature-card {
+    padding: var(--card-pad);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-top {
+    margin-bottom: 0.75rem;
+  }
+
+  .feature-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .feature-card p {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  @media (max-width: 960px) {
+    .features-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .features-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
